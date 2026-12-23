@@ -1,3 +1,4 @@
+
 package com.benab.app
 
 import android.annotation.SuppressLint
@@ -6,7 +7,7 @@ import android.os.Bundle
 import android.graphics.Color
 import android.view.Gravity
 import android.view.View
-import android.widget.LinearLayout
+import android.widget.FrameLayout
 import android.widget.TextView
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -17,44 +18,53 @@ import android.webkit.WebSettings
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
-    private lateinit var message: TextView
-    private lateinit var layout: LinearLayout
+    private lateinit var statusText: TextView
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        layout = LinearLayout(this)
-        layout.orientation = LinearLayout.VERTICAL
-        layout.setBackgroundColor(Color.WHITE)
-
-        message = TextView(this)
-        message.text = "در حال اتصال به BENAB..."
-        message.textSize = 18f
-        message.gravity = Gravity.CENTER
-        layout.addView(message, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.MATCH_PARENT
-        ))
+        val root = FrameLayout(this)
+        root.setBackgroundColor(Color.rgb(12, 12, 18))
 
         webView = WebView(this)
+        webView.setBackgroundColor(Color.rgb(12, 12, 18))
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
         webView.settings.loadsImagesAutomatically = true
         webView.settings.cacheMode = WebSettings.LOAD_DEFAULT
+        webView.webChromeClient = WebChromeClient()
+
+        statusText = TextView(this)
+        statusText.text = "در حال اتصال به BENAB..."
+        statusText.textSize = 16f
+        statusText.setTextColor(Color.WHITE)
+        statusText.gravity = Gravity.CENTER
+        statusText.setBackgroundColor(Color.rgb(12, 12, 18))
+
+        root.addView(webView, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+
+        root.addView(statusText, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ))
 
         webView.webViewClient = object : WebViewClient() {
+
             override fun onPageStarted(
                 view: WebView,
                 url: String?,
                 favicon: android.graphics.Bitmap?
             ) {
-                message.visibility = View.VISIBLE
-                message.text = "در حال بارگذاری BENAB..."
+                statusText.visibility = View.VISIBLE
+                statusText.text = "در حال بارگذاری BENAB..."
             }
 
             override fun onPageFinished(view: WebView, url: String?) {
-                message.visibility = View.GONE
+                statusText.visibility = View.GONE
             }
 
             override fun onReceivedError(
@@ -63,15 +73,14 @@ class MainActivity : Activity() {
                 error: android.webkit.WebResourceError
             ) {
                 if (request.isForMainFrame) {
-                    message.visibility = View.VISIBLE
-                    message.text = "خطا در اتصال به BENAB\nلطفاً اینترنت را بررسی و دوباره تلاش کن."
+                    statusText.visibility = View.VISIBLE
+                    statusText.text =
+                        "اتصال به BENAB برقرار نشد.\nاینترنت را بررسی کن و دوباره تلاش کن."
                 }
             }
         }
 
-        webView.webChromeClient = WebChromeClient()
-        setContentView(layout)
-        layout.addView(webView)
+        setContentView(root)
         webView.loadUrl("https://benab.onrender.com")
     }
 
